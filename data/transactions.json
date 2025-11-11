@@ -1,0 +1,29 @@
+[
+  {
+    "id": "1762859708149",
+    "date": "2025-11-10",
+    "type": "income",
+    "client": "York Auto And Finance",
+    "service": "Google My Business",
+    "amount": 250,
+    "description": "Google business profile for a vehicle dealership company"
+  },
+  {
+    "id": "1762862201623",
+    "date": "2025-11-11",
+    "type": "income",
+    "client": "York Auto And Finance",
+    "service": "Review Boost Pro",
+    "amount": 200,
+    "description": "Client subscribed for ReviewBoost Pro"
+  },
+  {
+    "id": "1762872616289",
+    "date": "2025-11-11",
+    "type": "expense",
+    "client": "Pulse Digital Lab",
+    "service": "Personal use",
+    "amount": 79,
+    "description": "Food"
+  }
+]

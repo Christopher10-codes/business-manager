@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Digital Lab - Business Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Login overlay styles */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-container h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .login-container p {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-container">
+            <h1>Pulse Digital Lab</h1>
+            <p>Enter password to access Business Manager</p>
+            <input type="password" id="passwordInput" class="password-input" placeholder="Enter password" autocomplete="off">
+            <button onclick="checkPassword()" class="login-btn">🔐 Unlock Dashboard</button>
+            <div id="errorMessage" class="error-message">❌ Incorrect password</div>
+            
+        </div>
+    </div>
+
+    <!-- Main App (hidden until authenticated) -->
+    <div id="mainApp" class="app-container hidden">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Pulse Digital Lab</h1>
+                <p>Business Management Dashboard</p>
+            </div>
+            <nav class="main-nav">
+                <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+                <button class="nav-btn" data-tab="clients">👥 Clients & Leads</button>
+                <button class="nav-btn" data-tab="transactions">💰 Transactions</button>
+                <button class="btn btn-outline" onclick="logout()">🚪 Lock</button>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="dashboard-header">
+                    <h2>Business Overview</h2>
+                    <div class="quick-actions">
+                        <button class="btn btn-primary" id="addClientBtn">
+                            <span>+ Add Lead</span>
+                        </button>
+                        <button class="btn btn-secondary" id="addTransactionBtn">
+                            <span>+ Add Transaction</span>
+                        </button>
+                        <button class="btn btn-info" id="testEmailBtn">
+                            <span>📧 Test Email</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card income-card">
+                        <div class="card-icon">💰</div>
+                        <div class="card-content">
+                            <h3>Monthly Income</h3>
+                            <div class="amount" id="monthlyIncome">R 0</div>
+                            <div class="card-trend positive" id="incomeTrend"></div>
+                        </div>
+                    </div>
+                    <div class="card expense-card">
+                        <div class="card-icon">📊</div>
+                        <div class="card-content">
+                            <h3>Monthly Expenses</h3>
+                            <div class="amount" id="monthlyExpenses">R 0</div>
+                            <div class="card-trend negative" id="expenseTrend"></div>
+                        </div>
+                    </div>
+                    <div class="card profit-card">
+                        <div class="card-icon">📈</div>
+                        <div class="card-content">
+                            <h3>Net Profit</h3>
+                            <div class="amount" id="netProfit">R 0</div>
+                            <div class="card-trend" id="profitTrend"></div>
+                        </div>
+                    </div>
+                    <div class="card clients-card">
+                        <div class="card-icon">👥</div>
+                        <div class="card-content">
+                            <h3>Active Clients</h3>
+                            <div class="amount" id="activeClients">0</div>
+                            <div class="card-subtext" id="leadsCount">0 leads</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h3>Monthly Income Trend</h3>
+                        <div class="chart-container">
+                            <canvas id="incomeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Income by Service</h3>
+                        <div class="chart-container">
+                            <canvas id="serviceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="recent-section">
+                    <h3>Recent Transactions</h3>
+                    <div class="recent-transactions" id="recentTransactions">
+                        <!-- Recent transactions will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clients Tab -->
+            <div id="clients" class="tab-content">
+                <div class="section-header">
+                    <h2>Clients & Leads Management</h2>
+                    <button class="btn btn-primary" id="newClientBtn">
+                        <span>+ Add New Lead</span>
+                    </button>
+                </div>
+                
+                <div class="clients-grid" id="clientsList">
+                    <!-- Clients will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions" class="tab-content">
+                <div class="section-header">
+                    <h2>Transaction History</h2>
+                    <button class="btn btn-primary" id="newTransactionBtn">
+                        <span>+ Add Transaction</span>
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-card">
+                    <h4>Filter Transactions</h4>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label>Type</label>
+                            <select id="filterType">
+                                <option value="all">All Types</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Service</label>
+                            <select id="filterService">
+                                <option value="all">All Services</option>
+                                <option value="Web Design">Web Design</option>
+                                <option value="Google Ads">Google Ads</option>
+                                <option value="Google My Business">Google My Business</option>
+                                <option value="Review Boost Pro">Review Boost Pro</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>From Date</label>
+                            <input type="date" id="filterDateFrom">
+                        </div>
+                        <div class="filter-group">
+                            <label>To Date</label>
+                            <input type="date" id="filterDateTo">
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn btn-outline" id="applyFilters">Apply Filters</button>
+                            <button class="btn btn-outline" id="clearFilters">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transactions-table-container">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Client/Description</th>
+                                <th>Service</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsList">
+                            <!-- Transactions will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Client Modal -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="clientModalTitle">Add New Lead</h3>
+                <button class="close-btn" id="cancelClientBtn">&times;</button>
+            </div>
+            <form id="clientForm">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="clientName" required placeholder="Enter client name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="clientPhone" required placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label>Service Needed *</label>
+                    <select id="clientService" required>
+                        <option value="">Select Service</option>
+                        <option value="Web Design">Web Design</option>
+                        <option value="Google Ads">Google Ads</option>
+                        <option value="Google My Business">Google My Business</option>
+                        <option value="Review Boost Pro">Review Boost Pro</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="cancelClientBtn2">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="transactionModalTitle">Add Transaction</h3>
+                <button class="close-btn" id="cancelTransactionBtn">&times;</button>
+            </div>
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label>Type *</label>
+                    <select id="transactionType" required>
+                        <option value="">Select Type</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Client Name *</label>
+                    <input type="text" id="transactionClient" required placeholder="Enter client or source name">
+                </div>
+                <div class="form-group">
+                    <label>Service</label>
+                    <select id="transactionService">
+                        <option value="">Select Service</option>
+                        <option value="Web Design">Web Design</option>
+                        <option value="Google Ads">Google Ads</option>
+                        <option value="Google My Business">Google My Business</option>
+                        <option value="Review Boost Pro">Review Boost Pro</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (R) *</label>
+                    <input type="number" id="transactionAmount" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="transactionDescription" placeholder="Brief description of the transaction"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="transactionDate">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="cancelTransactionBtn2">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Simple Password Protection
+        const APP_PASSWORD = 'pulse2024'; // Change this to your desired password
+        
+        function checkPassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const errorMessage = document.getElementById('errorMessage');
+            const enteredPassword = passwordInput.value.trim();
+            
+            if (enteredPassword === APP_PASSWORD) {
+                // Correct password - show main app
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('mainApp').classList.remove('hidden');
+                
+                // Store authentication in sessionStorage
+                sessionStorage.setItem('authenticated', 'true');
+                
+                // Clear password field
+                passwordInput.value = '';
+            } else {
+                // Wrong password - show error
+                errorMessage.style.display = 'block';
+                passwordInput.value = '';
+                passwordInput.focus();
+                
+                // Shake animation for wrong password
+                passwordInput.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    passwordInput.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('authenticated');
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('mainApp').classList.add('hidden');
+        }
+        
+        // Check if already authenticated
+        window.addEventListener('load', () => {
+            if (sessionStorage.getItem('authenticated') === 'true') {
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('mainApp').classList.remove('hidden');
+            } else {
+                // Focus password input
+                document.getElementById('passwordInput').focus();
+            }
+            
+            // Allow Enter key to submit password
+            document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+        });
+        
+        // Add shake animation for wrong password
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
